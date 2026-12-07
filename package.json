@@ -28,26 +28,31 @@
   },
   "packageManager": "pnpm@10.12.1",
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.90.0",
-    "better-sqlite3": "^12.9.0",
+    "@anthropic-ai/sdk": "^0.91.1",
+    "better-sqlite3": "^12.11.1",
     "chalk": "^5.6.2",
     "commander": "^14.0.3",
-    "openai": "^6.34.0"
+    "openai": "^6.49.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.4.12",
+    "@biomejs/biome": "^2.4.16",
     "@types/better-sqlite3": "^7.6.13",
-    "@types/node": "^25.6.0",
+    "@types/node": "^25.9.12",
     "tsup": "^8.5.1",
-    "tsx": "^4.21.0",
+    "tsx": "^4.23.15",
     "typescript": "^6.0.3",
-    "vitest": "^4.1.4"
+    "vite": "^8.4.1",
+    "vitest": "^4.1.12"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
       "better-sqlite3",
       "esbuild",
       "@biomejs/biome"
-    ]
+    ],
+    "overrides": {
+      "esbuild": ">=0.28.1",
+      "ws": ">=8.23.0"
+    }
   }
 }
