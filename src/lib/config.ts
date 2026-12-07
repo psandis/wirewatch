@@ -6,7 +6,7 @@ import type { AiProvider, CaptureMode, WirewatchConfig } from "../types.js";
 const DEFAULT_CONFIG: WirewatchConfig = {
   ai: {
     provider: "anthropic",
-    anthropic: { apiKey: "", model: "claude-haiku-4-5-20251001" },
+    anthropic: { apiKey: "", model: "claude-haiku-5-5" },
     openai: { apiKey: "", model: "gpt-4o-mini" },
   },
   capture: {

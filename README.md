@@ -204,7 +204,7 @@ Connection #257
 ww analyze
 
 Analysis #1  ● low
-2026-04-19 19:57:10  anthropic/claude-haiku-4-5-20251001  162 connections
+2026-04-19 19:57:10  anthropic/claude-haiku-5-5  162 connections
 
 Traffic appears normal. Outbound connections are predominantly HTTPS to known services
 including Google, GitHub, and Cloudflare. DNS queries are directed to 1.1.1.1 and 8.8.8.8.
@@ -222,7 +222,7 @@ Notes:
 ww analyses
 
 Analysis #1  ● low
-2026-04-19 19:57:10  anthropic/claude-haiku-4-5-20251001  162 connections
+2026-04-19 19:57:10  anthropic/claude-haiku-5-5  162 connections
 
 Traffic appears normal. Outbound connections are predominantly HTTPS to known services
 including Google, GitHub, and Cloudflare. No unusual ports or unexpected destinations detected.
@@ -281,7 +281,7 @@ Configuration
 AI
   provider        anthropic
   anthropic.key   set
-  anthropic.model claude-haiku-4-5-20251001
+  anthropic.model claude-haiku-5-5
   openai.key      not set
   openai.model    gpt-4o-mini
 
@@ -320,23 +320,23 @@ sudo ww start
 
 ## Configuration Reference
 
-| Key                     | Default                     | Description                           |
-| ----------------------- | --------------------------- | ------------------------------------- |
-| `ai.provider`           | `anthropic`                 | AI provider (`anthropic` or `openai`) |
-| `ai.anthropic.apiKey`   |                             | Anthropic API key                     |
-| `ai.anthropic.model`    | `claude-haiku-4-5-20251001` | Anthropic model                       |
-| `ai.openai.apiKey`      |                             | OpenAI API key                        |
-| `ai.openai.model`       | `gpt-4o-mini`               | OpenAI model                          |
-| `capture.mode`          | `passive`                   | Capture mode (`passive` or `deep`)    |
-| `capture.interval`      | `2`                         | Poll interval in seconds              |
-| `capture.lsofTimeout`   | `5000`                      | lsof timeout in milliseconds          |
-| `storage.retentionDays` | `30`                        | Days to keep connection records       |
-| `storage.dbCacheSize`   | `-8000`                     | SQLite cache size in kilobytes        |
-| `geo.enabled`           | `true`                      | Enable GeoIP resolution               |
-| `geo.url`               | `http://ip-api.com/batch`   | GeoIP API endpoint                    |
-| `geo.batchSize`         | `100`                       | GeoIP batch size (max 100)            |
-| `geo.timeout`           | `3000`                      | GeoIP request timeout in milliseconds |
-| `geo.flushInterval`     | `10000`                     | GeoIP flush interval in milliseconds  |
+| Key                     | Default                   | Description                           |
+| ----------------------- | ------------------------- | ------------------------------------- |
+| `ai.provider`           | `anthropic`               | AI provider (`anthropic` or `openai`) |
+| `ai.anthropic.apiKey`   |                           | Anthropic API key                     |
+| `ai.anthropic.model`    | `claude-haiku-5-5`        | Anthropic model                       |
+| `ai.openai.apiKey`      |                           | OpenAI API key                        |
+| `ai.openai.model`       | `gpt-4o-mini`             | OpenAI model                          |
+| `capture.mode`          | `passive`                 | Capture mode (`passive` or `deep`)    |
+| `capture.interval`      | `2`                       | Poll interval in seconds              |
+| `capture.lsofTimeout`   | `5000`                    | lsof timeout in milliseconds          |
+| `storage.retentionDays` | `30`                      | Days to keep connection records       |
+| `storage.dbCacheSize`   | `-8000`                   | SQLite cache size in kilobytes        |
+| `geo.enabled`           | `true`                    | Enable GeoIP resolution               |
+| `geo.url`               | `http://ip-api.com/batch` | GeoIP API endpoint                    |
+| `geo.batchSize`         | `100`                     | GeoIP batch size (max 100)            |
+| `geo.timeout`           | `3000`                    | GeoIP request timeout in milliseconds |
+| `geo.flushInterval`     | `10000`                   | GeoIP flush interval in milliseconds  |
 
 ## Agent Integration
 
