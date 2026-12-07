@@ -2,9 +2,9 @@ import { existsSync, mkdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { closeDb, getDb, upsertConnection } from "../src/lib/db.js";
 import { runAnalysis } from "../src/lib/ai.js";
 import { loadConfig } from "../src/lib/config.js";
+import { closeDb, getDb, upsertConnection } from "../src/lib/db.js";
 import type { Connection } from "../src/types.js";
 
 const TEST_HOME = join(tmpdir(), "wirewatch-test-ai");

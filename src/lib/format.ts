@@ -1,5 +1,12 @@
 import chalk from "chalk";
-import type { Analysis, Connection, DbStats, RiskLevel, Session, WirewatchConfig } from "../types.js";
+import type {
+  Analysis,
+  Connection,
+  DbStats,
+  RiskLevel,
+  Session,
+  WirewatchConfig,
+} from "../types.js";
 
 // -- Primitives --
 
@@ -26,18 +33,25 @@ export function formatDuration(ms: number): string {
 
 export function formatRiskLevel(level: RiskLevel): string {
   switch (level) {
-    case "low":    return chalk.green(`● low`);
-    case "medium": return chalk.yellow(`● medium`);
-    case "high":   return chalk.red(`● high`);
+    case "low":
+      return chalk.green(`● low`);
+    case "medium":
+      return chalk.yellow(`● medium`);
+    case "high":
+      return chalk.red(`● high`);
   }
 }
 
 function formatDirection(dir: string): string {
   switch (dir) {
-    case "outbound": return chalk.cyan("out");
-    case "inbound":  return chalk.yellow("in");
-    case "local":    return chalk.gray("local");
-    default:         return dir;
+    case "outbound":
+      return chalk.cyan("out");
+    case "inbound":
+      return chalk.yellow("in");
+    case "local":
+      return chalk.gray("local");
+    default:
+      return dir;
   }
 }
 
@@ -51,6 +65,7 @@ function decodeProcessName(name: string | null): string {
 }
 
 function stripAnsi(s: string): string {
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: matching the ESC character is the point of stripping ANSI codes
   return s.replace(/\u001B\[[0-9;]*m/g, "");
 }
 
@@ -64,28 +79,28 @@ function pad(s: string, len: number): string {
 // -- Connection table --
 
 const COL_WIDTHS = {
-  id:      6,
-  proto:   7,
-  src:     22,
-  dst:     30,
-  dir:     6,
-  state:   13,
+  id: 6,
+  proto: 7,
+  src: 22,
+  dst: 30,
+  dir: 6,
+  state: 13,
   process: 16,
   country: 4,
-  seen:    19,
+  seen: 19,
 };
 
 export function formatConnectionHeader(): string {
   return chalk.dim(
     pad("ID", COL_WIDTHS.id) +
-    pad("PROTO", COL_WIDTHS.proto) +
-    pad("SOURCE", COL_WIDTHS.src) +
-    pad("DESTINATION", COL_WIDTHS.dst) +
-    pad("DIR", COL_WIDTHS.dir) +
-    pad("STATE", COL_WIDTHS.state) +
-    pad("PROCESS", COL_WIDTHS.process) +
-    pad("CC", COL_WIDTHS.country) +
-    "LAST SEEN",
+      pad("PROTO", COL_WIDTHS.proto) +
+      pad("SOURCE", COL_WIDTHS.src) +
+      pad("DESTINATION", COL_WIDTHS.dst) +
+      pad("DIR", COL_WIDTHS.dir) +
+      pad("STATE", COL_WIDTHS.state) +
+      pad("PROCESS", COL_WIDTHS.process) +
+      pad("CC", COL_WIDTHS.country) +
+      "LAST SEEN",
   );
 }
 
@@ -144,8 +159,10 @@ export function formatConnectionDetail(conn: Connection): string {
 export function formatAnalysis(analysis: Analysis, flagged: Connection[]): string {
   const flags = JSON.parse(analysis.flags) as number[];
   const lines = [
-    `${chalk.bold("Analysis #" + analysis.id)}  ${formatRiskLevel(analysis.risk_level)}`,
-    chalk.dim(`${formatTimestamp(analysis.created_at)}  ${analysis.provider}/${analysis.model}  ${analysis.connection_count} connections`),
+    `${chalk.bold(`Analysis #${analysis.id}`)}  ${formatRiskLevel(analysis.risk_level)}`,
+    chalk.dim(
+      `${formatTimestamp(analysis.created_at)}  ${analysis.provider}/${analysis.model}  ${analysis.connection_count} connections`,
+    ),
     "",
     analysis.summary,
   ];
@@ -154,7 +171,9 @@ export function formatAnalysis(analysis: Analysis, flagged: Connection[]): strin
     lines.push("", chalk.bold("Flagged connections:"));
     for (const conn of flagged) {
       const dst = conn.dst_hostname ?? conn.dst_ip;
-      lines.push(`  ${chalk.red("▶")} #${conn.id}  ${conn.protocol.toUpperCase()} → ${dst}:${conn.dst_port ?? "*"}  ${conn.process_name ?? ""}`);
+      lines.push(
+        `  ${chalk.red("▶")} #${conn.id}  ${conn.protocol.toUpperCase()} → ${dst}:${conn.dst_port ?? "*"}  ${conn.process_name ?? ""}`,
+      );
     }
   }
 
@@ -174,7 +193,9 @@ export function formatDbStats(stats: DbStats): string {
     `  ${chalk.dim("DB size")}       ${formatBytes(stats.dbSizeBytes)}`,
     "",
     chalk.bold("By protocol:"),
-    ...stats.byProtocol.map((r) => `  ${pad(r.protocol.toUpperCase(), 8)} ${r.count.toLocaleString()}`),
+    ...stats.byProtocol.map(
+      (r) => `  ${pad(r.protocol.toUpperCase(), 8)} ${r.count.toLocaleString()}`,
+    ),
     "",
     chalk.bold("By direction:"),
     ...stats.byDirection.map((r) => `  ${pad(r.direction, 10)} ${r.count.toLocaleString()}`),

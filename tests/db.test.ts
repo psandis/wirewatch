@@ -6,8 +6,8 @@ import {
   closeDb,
   deleteAllAnalyses,
   deleteAllConnections,
-  deleteConnectionById,
   deleteAnalysisById,
+  deleteConnectionById,
   endSession,
   getActiveSession,
   getConnectionById,
@@ -87,7 +87,9 @@ describe("upsertConnection", () => {
   it("upserts on same 5-tuple — updates last_seen and state", () => {
     const now = Date.now();
     upsertConnection(makeConnection({ first_seen: now, last_seen: now, state: "ESTABLISHED" }));
-    upsertConnection(makeConnection({ first_seen: now, last_seen: now + 2000, state: "TIME_WAIT" }));
+    upsertConnection(
+      makeConnection({ first_seen: now, last_seen: now + 2000, state: "TIME_WAIT" }),
+    );
     const results = queryConnections();
     expect(results).toHaveLength(1);
     expect(results[0].state).toBe("TIME_WAIT");
@@ -124,9 +126,30 @@ describe("updateCountryCode", () => {
 
 describe("queryConnections", () => {
   beforeEach(() => {
-    upsertConnection(makeConnection({ dst_ip: "1.1.1.1", protocol: "tcp", direction: "outbound", process_name: "curl" }));
-    upsertConnection(makeConnection({ dst_ip: "2.2.2.2", protocol: "udp", direction: "inbound", process_name: "node" }));
-    upsertConnection(makeConnection({ dst_ip: "3.3.3.3", protocol: "tcp", direction: "local", process_name: "curl" }));
+    upsertConnection(
+      makeConnection({
+        dst_ip: "1.1.1.1",
+        protocol: "tcp",
+        direction: "outbound",
+        process_name: "curl",
+      }),
+    );
+    upsertConnection(
+      makeConnection({
+        dst_ip: "2.2.2.2",
+        protocol: "udp",
+        direction: "inbound",
+        process_name: "node",
+      }),
+    );
+    upsertConnection(
+      makeConnection({
+        dst_ip: "3.3.3.3",
+        protocol: "tcp",
+        direction: "local",
+        process_name: "curl",
+      }),
+    );
   });
 
   it("returns all connections by default", () => {
@@ -169,7 +192,7 @@ describe("getConnectionById", () => {
     const all = queryConnections();
     const found = getConnectionById(all[0].id);
     expect(found).not.toBeNull();
-    expect(found!.dst_ip).toBe("8.8.8.8");
+    expect(found?.dst_ip).toBe("8.8.8.8");
   });
 
   it("returns null for unknown id", () => {

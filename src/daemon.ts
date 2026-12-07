@@ -1,8 +1,8 @@
 import { appendFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { loadConfig, getHome, getPidPath } from "./lib/config.js";
-import { getDb, closeDb, startSession, endSession, pruneConnections } from "./lib/db.js";
 import { startCapture } from "./lib/capture/index.js";
+import { getHome, getPidPath, loadConfig } from "./lib/config.js";
+import { closeDb, endSession, getDb, pruneConnections, startSession } from "./lib/db.js";
 
 function logPath(): string {
   return join(getHome(), "daemon.log");
@@ -48,7 +48,7 @@ function shutdown(signal: string): void {
 }
 
 process.on("SIGTERM", () => shutdown("SIGTERM"));
-process.on("SIGINT",  () => shutdown("SIGINT"));
+process.on("SIGINT", () => shutdown("SIGINT"));
 
 process.on("uncaughtException", (err) => {
   log(`Uncaught exception: ${err.message}`);

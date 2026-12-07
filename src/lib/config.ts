@@ -54,7 +54,10 @@ function ensureHome(): void {
   }
 }
 
-function mergeConfig(defaults: WirewatchConfig, partial: Partial<WirewatchConfig>): WirewatchConfig {
+function mergeConfig(
+  defaults: WirewatchConfig,
+  partial: Partial<WirewatchConfig>,
+): WirewatchConfig {
   return {
     ai: {
       ...defaults.ai,
@@ -84,16 +87,22 @@ export function loadConfig(): WirewatchConfig {
 
 export function saveConfig(config: WirewatchConfig): void {
   ensureHome();
-  writeFileSync(getConfigPath(), JSON.stringify(config, null, 2) + "\n", "utf-8");
+  writeFileSync(getConfigPath(), `${JSON.stringify(config, null, 2)}\n`, "utf-8");
 }
 
-export function setConfigValue(config: WirewatchConfig, key: string, value: string): WirewatchConfig {
+export function setConfigValue(
+  config: WirewatchConfig,
+  key: string,
+  value: string,
+): WirewatchConfig {
   const updated = structuredClone(config);
 
   switch (key) {
     case "ai.provider": {
       if (!VALID_PROVIDERS.includes(value as AiProvider)) {
-        throw new Error(`Invalid provider "${value}". Valid options: ${VALID_PROVIDERS.join(", ")}`);
+        throw new Error(
+          `Invalid provider "${value}". Valid options: ${VALID_PROVIDERS.join(", ")}`,
+        );
       }
       updated.ai.provider = value as AiProvider;
       break;
@@ -112,7 +121,8 @@ export function setConfigValue(config: WirewatchConfig, key: string, value: stri
       break;
     case "capture.interval": {
       const n = Number(value);
-      if (!Number.isInteger(n) || n < 1) throw new Error(`capture.interval must be a positive integer`);
+      if (!Number.isInteger(n) || n < 1)
+        throw new Error(`capture.interval must be a positive integer`);
       updated.capture.interval = n;
       break;
     }
@@ -125,13 +135,15 @@ export function setConfigValue(config: WirewatchConfig, key: string, value: stri
     }
     case "capture.lsofTimeout": {
       const n = Number(value);
-      if (!Number.isInteger(n) || n < 1) throw new Error(`capture.lsofTimeout must be a positive integer`);
+      if (!Number.isInteger(n) || n < 1)
+        throw new Error(`capture.lsofTimeout must be a positive integer`);
       updated.capture.lsofTimeout = n;
       break;
     }
     case "storage.retentionDays": {
       const n = Number(value);
-      if (!Number.isInteger(n) || n < 1) throw new Error(`storage.retentionDays must be a positive integer`);
+      if (!Number.isInteger(n) || n < 1)
+        throw new Error(`storage.retentionDays must be a positive integer`);
       updated.storage.retentionDays = n;
       break;
     }
@@ -142,7 +154,8 @@ export function setConfigValue(config: WirewatchConfig, key: string, value: stri
       break;
     }
     case "geo.enabled":
-      if (value !== "true" && value !== "false") throw new Error(`geo.enabled must be true or false`);
+      if (value !== "true" && value !== "false")
+        throw new Error(`geo.enabled must be true or false`);
       updated.geo.enabled = value === "true";
       break;
     case "geo.url":
@@ -151,7 +164,8 @@ export function setConfigValue(config: WirewatchConfig, key: string, value: stri
       break;
     case "geo.batchSize": {
       const n = Number(value);
-      if (!Number.isInteger(n) || n < 1 || n > 100) throw new Error(`geo.batchSize must be between 1 and 100`);
+      if (!Number.isInteger(n) || n < 1 || n > 100)
+        throw new Error(`geo.batchSize must be between 1 and 100`);
       updated.geo.batchSize = n;
       break;
     }
@@ -163,7 +177,8 @@ export function setConfigValue(config: WirewatchConfig, key: string, value: stri
     }
     case "geo.flushInterval": {
       const n = Number(value);
-      if (!Number.isInteger(n) || n < 1000) throw new Error(`geo.flushInterval must be at least 1000ms`);
+      if (!Number.isInteger(n) || n < 1000)
+        throw new Error(`geo.flushInterval must be at least 1000ms`);
       updated.geo.flushInterval = n;
       break;
     }

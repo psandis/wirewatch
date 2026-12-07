@@ -1,6 +1,5 @@
 import { statSync } from "node:fs";
 import Database from "better-sqlite3";
-import { loadConfig } from "./config.js";
 import type {
   Analysis,
   CaptureMode,
@@ -9,7 +8,7 @@ import type {
   QueryConnectionsOptions,
   Session,
 } from "../types.js";
-import { getDbPath } from "./config.js";
+import { getDbPath, loadConfig } from "./config.js";
 
 let db: Database.Database | null = null;
 
@@ -178,9 +177,7 @@ export function deleteConnectionById(id: number): boolean {
 
 export function pruneConnections(retentionDays: number): number {
   const cutoff = Date.now() - retentionDays * 24 * 60 * 60 * 1000;
-  const result = getDb()
-    .prepare(`DELETE FROM connections WHERE last_seen < ?`)
-    .run(cutoff);
+  const result = getDb().prepare(`DELETE FROM connections WHERE last_seen < ?`).run(cutoff);
   return result.changes;
 }
 
@@ -224,9 +221,7 @@ export function startSession(capture_mode: CaptureMode): number {
 }
 
 export function endSession(id: number): void {
-  getDb()
-    .prepare(`UPDATE sessions SET stopped_at = ? WHERE id = ?`)
-    .run(Date.now(), id);
+  getDb().prepare(`UPDATE sessions SET stopped_at = ? WHERE id = ?`).run(Date.now(), id);
 }
 
 export function getActiveSession(): Session | null {
@@ -253,17 +248,13 @@ export function getDbStats(): DbStats {
     d.prepare(`SELECT COUNT(*) as n FROM connections`).get() as { n: number }
   ).n;
 
-  const totalAnalyses = (
-    d.prepare(`SELECT COUNT(*) as n FROM analyses`).get() as { n: number }
-  ).n;
+  const totalAnalyses = (d.prepare(`SELECT COUNT(*) as n FROM analyses`).get() as { n: number }).n;
 
-  const totalSessions = (
-    d.prepare(`SELECT COUNT(*) as n FROM sessions`).get() as { n: number }
-  ).n;
+  const totalSessions = (d.prepare(`SELECT COUNT(*) as n FROM sessions`).get() as { n: number }).n;
 
-  const oldest = d
-    .prepare(`SELECT MIN(first_seen) as ts FROM connections`)
-    .get() as { ts: number | null };
+  const oldest = d.prepare(`SELECT MIN(first_seen) as ts FROM connections`).get() as {
+    ts: number | null;
+  };
 
   const topDestinations = d
     .prepare(

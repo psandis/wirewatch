@@ -1,6 +1,5 @@
-import { spawn } from "node:child_process";
 import type { ChildProcess } from "node:child_process";
-import type { Connection } from "../../types.js";
+import { spawn } from "node:child_process";
 import type { RawConnection } from "./passive.js";
 
 function splitAddressPort(raw: string): { ip: string; port: number } | null {

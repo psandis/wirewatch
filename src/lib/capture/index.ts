@@ -1,8 +1,8 @@
-import { networkInterfaces } from "node:os";
 import { resolve4 } from "node:dns/promises";
-import { enqueueIp, flushQueue } from "../geo.js";
+import { networkInterfaces } from "node:os";
+import type { ConnectionDirection, WirewatchConfig } from "../../types.js";
 import { incrementSession, upsertConnection } from "../db.js";
-import type { WirewatchConfig, ConnectionDirection } from "../../types.js";
+import { enqueueIp, flushQueue } from "../geo.js";
 import { startDeepCapture } from "./deep.js";
 import { getSnapshot, type RawConnection } from "./passive.js";
 
@@ -32,7 +32,12 @@ function resolveDirection(
   return "inbound";
 }
 
-function writeConnection(conn: RawConnection, sessionId: number, localIps: Set<string>, excludeIps: Set<string>): void {
+function writeConnection(
+  conn: RawConnection,
+  sessionId: number,
+  localIps: Set<string>,
+  excludeIps: Set<string>,
+): void {
   if (excludeIps.has(conn.dst_ip)) return;
   const enriched = {
     ...conn,
@@ -43,7 +48,10 @@ function writeConnection(conn: RawConnection, sessionId: number, localIps: Set<s
   incrementSession(sessionId);
 }
 
-export async function startCapture(config: WirewatchConfig, sessionId: number): Promise<() => void> {
+export async function startCapture(
+  config: WirewatchConfig,
+  sessionId: number,
+): Promise<() => void> {
   const { mode, interval, interfaces } = config.capture;
   const localIps = getLocalIps();
 
@@ -52,7 +60,9 @@ export async function startCapture(config: WirewatchConfig, sessionId: number): 
     const geoHost = new URL(config.geo.url).hostname;
     const ips = await resolve4(geoHost);
     for (const ip of ips) excludeIps.add(ip);
-  } catch { /* DNS failed or invalid URL */ }
+  } catch {
+    /* DNS failed or invalid URL */
+  }
 
   if (mode === "deep") {
     const stopDeep = startDeepCapture(interfaces, (conn) => {

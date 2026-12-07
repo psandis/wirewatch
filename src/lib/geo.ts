@@ -1,5 +1,5 @@
-import { updateCountryCode } from "./db.js";
 import type { WirewatchConfig } from "../types.js";
+import { updateCountryCode } from "./db.js";
 
 const PRIVATE_RANGES = [
   /^127\./,

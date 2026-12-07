@@ -1,44 +1,38 @@
 #!/usr/bin/env node
+import { spawn } from "node:child_process";
 import { existsSync, readFileSync, unlinkSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import chalk from "chalk";
 import { Command } from "commander";
+import { runAnalysis } from "./lib/ai.js";
+import { getHome, getPidPath, loadConfig, saveConfig, setConfigValue } from "./lib/config.js";
 import {
-  loadConfig,
-  saveConfig,
-  setConfigValue,
-  getHome,
-  getPidPath,
-} from "./lib/config.js";
-import {
-  getDb,
   closeDb,
-  queryConnections,
-  getConnectionById,
-  deleteConnectionById,
   deleteAnalysisById,
+  deleteConnectionById,
+  getActiveSession,
+  getConnectionById,
+  getDb,
+  getDbStats,
   pruneConnections,
   queryAnalyses,
-  getActiveSession,
-  getDbStats,
+  queryConnections,
 } from "./lib/db.js";
-import chalk from "chalk";
-import { runAnalysis } from "./lib/ai.js";
 import {
-  formatConnectionTable,
-  formatConnectionDetail,
   formatAnalysis,
+  formatConfig,
+  formatConnectionDetail,
+  formatConnectionTable,
   formatDbStats,
   formatStatus,
-  formatConfig,
 } from "./lib/format.js";
 import type { ConnectionDirection } from "./types.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
-const { version } = JSON.parse(
-  readFileSync(join(__dirname, "../package.json"), "utf-8"),
-) as { version: string };
+const { version } = JSON.parse(readFileSync(join(__dirname, "../package.json"), "utf-8")) as {
+  version: string;
+};
 
 function isPidRunning(pid: number): boolean {
   try {
@@ -61,14 +55,18 @@ function readPid(): number | null {
 
 const program = new Command()
   .name("ww")
-  .description("Network traffic monitor. Captures connections, stores them locally, and runs AI analysis to flag suspicious activity.")
+  .description(
+    "Network traffic monitor. Captures connections, stores them locally, and runs AI analysis to flag suspicious activity.",
+  )
   .version(version);
 
 // -- start --
 
 program
   .command("start")
-  .description("Start the background capture daemon. Begins recording connections immediately. Run \"ww status\" to confirm it is running.")
+  .description(
+    'Start the background capture daemon. Begins recording connections immediately. Run "ww status" to confirm it is running.',
+  )
   .action(() => {
     const pid = readPid();
     if (pid && isPidRunning(pid)) {
@@ -95,12 +93,18 @@ program
 
 program
   .command("stop")
-  .description("Stop the background capture daemon. Connections captured during the session remain in the database.")
+  .description(
+    "Stop the background capture daemon. Connections captured during the session remain in the database.",
+  )
   .action(() => {
     const pid = readPid();
     if (!pid || !isPidRunning(pid)) {
       console.log("Daemon is not running.");
-      try { unlinkSync(getPidPath()); } catch { /* already gone */ }
+      try {
+        unlinkSync(getPidPath());
+      } catch {
+        /* already gone */
+      }
       process.exit(0);
     }
 
@@ -112,7 +116,9 @@ program
 
 program
   .command("status")
-  .description("Show whether the daemon is running, how long it has been up, and how many connections have been captured.")
+  .description(
+    "Show whether the daemon is running, how long it has been up, and how many connections have been captured.",
+  )
   .action(() => {
     getDb();
     const pid = readPid();
@@ -126,7 +132,9 @@ program
 
 program
   .command("monitor")
-  .description("Open a live connection view that refreshes as the daemon captures. The daemon must be running.")
+  .description(
+    "Open a live connection view that refreshes as the daemon captures. The daemon must be running.",
+  )
   .action(async () => {
     const { renderDashboard } = await import("./lib/tui/index.js");
     renderDashboard();
@@ -136,7 +144,9 @@ program
 
 program
   .command("list")
-  .description("List captured connections from the database. Use filters to narrow results by protocol, destination, direction, or process.")
+  .description(
+    "List captured connections from the database. Use filters to narrow results by protocol, destination, direction, or process.",
+  )
   .option("-l, --limit <n>", "Max results", "100")
   .option("-p, --protocol <proto>", "Filter by protocol (tcp, udp)")
   .option("-d, --dst <ip>", "Filter by destination IP")
@@ -167,7 +177,7 @@ program
 
 program
   .command("show <id>")
-  .description("Show full detail for a single connection by its ID. Use \"ww list\" to find the ID.")
+  .description('Show full detail for a single connection by its ID. Use "ww list" to find the ID.')
   .option("--json", "Output as JSON")
   .action((id: string, opts) => {
     getDb();
@@ -188,7 +198,9 @@ program
 
 program
   .command("analyze")
-  .description("Send recent connections to AI for analysis. Returns a risk level and plain-language summary. Only analyzes connections since the last run. Requires an API key set via \"ww config set\".")
+  .description(
+    'Send recent connections to AI for analysis. Returns a risk level and plain-language summary. Only analyzes connections since the last run. Requires an API key set via "ww config set".',
+  )
   .option("--json", "Output as JSON")
   .action(async (opts) => {
     getDb();
@@ -221,7 +233,9 @@ program
 
 program
   .command("analyses")
-  .description("List past AI analyses. Shows risk level, model, connection count, and summary for each run.")
+  .description(
+    "List past AI analyses. Shows risk level, model, connection count, and summary for each run.",
+  )
   .option("-l, --limit <n>", "Max results", "20")
   .option("--json", "Output as JSON")
   .action((opts) => {
@@ -231,7 +245,7 @@ program
       console.log(JSON.stringify(analyses, null, 2));
     } else {
       if (analyses.length === 0) {
-        console.log(chalk.dim("No analyses found. Run \"ww analyze\" first."));
+        console.log(chalk.dim('No analyses found. Run "ww analyze" first.'));
       } else {
         for (const analysis of analyses) {
           const flagged = (JSON.parse(analysis.flags) as number[])
@@ -249,7 +263,9 @@ program
 
 program
   .command("delete [id]")
-  .description("Delete a connection by ID, a single analysis, prune old records, or wipe all data. Use --all to remove everything including the ~/.wirewatch directory.")
+  .description(
+    "Delete a connection by ID, a single analysis, prune old records, or wipe all data. Use --all to remove everything including the ~/.wirewatch directory.",
+  )
   .option("--analysis <id>", "Delete a single analysis by ID")
   .option("--all", "Delete all data and remove the ~/.wirewatch directory")
   .option("--prune", "Prune connections older than retentionDays")

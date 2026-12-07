@@ -1,6 +1,6 @@
+import chalk from "chalk";
 import { getDb, queryConnections } from "../db.js";
 import { formatConnectionHeader, formatConnectionRow } from "../format.js";
-import chalk from "chalk";
 
 export function renderDashboard(): void {
   const REFRESH_MS = 2000;
@@ -25,15 +25,15 @@ export function renderDashboard(): void {
     const visible = connections.slice(offset, offset + rows);
 
     process.stdout.write("\x1B[H\x1B[2J");
-    process.stdout.write(formatConnectionHeader() + "\n");
+    process.stdout.write(`${formatConnectionHeader()}\n`);
 
     for (const conn of visible) {
-      process.stdout.write(formatConnectionRow(conn) + "\n");
+      process.stdout.write(`${formatConnectionRow(conn)}\n`);
     }
 
     const statusLine = chalk.dim(
       `  ${offset + 1}-${Math.min(offset + rows, total)} of ${total} connections  |  ` +
-      `↑↓ scroll  |  q to quit  |  refreshes every 2s`
+        `↑↓ scroll  |  q to quit  |  refreshes every 2s`,
     );
     process.stdout.write(`\n${statusLine}\n`);
   };
@@ -43,11 +43,19 @@ export function renderDashboard(): void {
 
   process.stdin.on("data", (key: string) => {
     const rows = getVisibleRows();
-    if (key === "\u001B[A") { offset = Math.max(0, offset - 1); render(); }
-    else if (key === "\u001B[B") { offset++; render(); }
-    else if (key === "\u001B[5~") { offset = Math.max(0, offset - rows); render(); }
-    else if (key === "\u001B[6~") { offset += rows; render(); }
-    else if (key === "q" || key === "\u0003") {
+    if (key === "\u001B[A") {
+      offset = Math.max(0, offset - 1);
+      render();
+    } else if (key === "\u001B[B") {
+      offset++;
+      render();
+    } else if (key === "\u001B[5~") {
+      offset = Math.max(0, offset - rows);
+      render();
+    } else if (key === "\u001B[6~") {
+      offset += rows;
+      render();
+    } else if (key === "q" || key === "\u0003") {
       clearInterval(interval);
       process.stdout.write("\x1B[?1049l");
       process.stdin.setRawMode(false);

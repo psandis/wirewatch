@@ -54,11 +54,20 @@ describe("capture geo — enqueueIp", () => {
     ];
     for (const ip of privateIps) enqueueIp(ip);
     const mockConfig = {
-      geo: { enabled: true, url: "http://never-called", batchSize: 100, timeout: 100, flushInterval: 10000 },
+      geo: {
+        enabled: true,
+        url: "http://never-called",
+        batchSize: 100,
+        timeout: 100,
+        flushInterval: 10000,
+      },
     };
     let called = false;
     const originalFetch = globalThis.fetch;
-    globalThis.fetch = async () => { called = true; return new Response("[]"); };
+    globalThis.fetch = async () => {
+      called = true;
+      return new Response("[]");
+    };
     await flushQueue(mockConfig as never);
     globalThis.fetch = originalFetch;
     expect(called).toBe(false);
@@ -68,11 +77,20 @@ describe("capture geo — enqueueIp", () => {
     const { enqueueIp, flushQueue } = await import("../src/lib/geo.js");
     enqueueIp("8.8.8.8");
     const mockConfig = {
-      geo: { enabled: false, url: "http://never-called", batchSize: 100, timeout: 100, flushInterval: 10000 },
+      geo: {
+        enabled: false,
+        url: "http://never-called",
+        batchSize: 100,
+        timeout: 100,
+        flushInterval: 10000,
+      },
     };
     let called = false;
     const originalFetch = globalThis.fetch;
-    globalThis.fetch = async () => { called = true; return new Response("[]"); };
+    globalThis.fetch = async () => {
+      called = true;
+      return new Response("[]");
+    };
     await flushQueue(mockConfig as never);
     globalThis.fetch = originalFetch;
     expect(called).toBe(false);
@@ -82,7 +100,13 @@ describe("capture geo — enqueueIp", () => {
     const { enqueueIp, flushQueue } = await import("../src/lib/geo.js");
     enqueueIp("8.8.8.8");
     const mockConfig = {
-      geo: { enabled: true, url: "http://localhost:1", batchSize: 100, timeout: 100, flushInterval: 10000 },
+      geo: {
+        enabled: true,
+        url: "http://localhost:1",
+        batchSize: 100,
+        timeout: 100,
+        flushInterval: 10000,
+      },
     };
     await expect(flushQueue(mockConfig as never)).resolves.not.toThrow();
   });

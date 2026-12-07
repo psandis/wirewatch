@@ -100,11 +100,11 @@ Default root:
 ~/.wirewatch/
 ```
 
-| Path | Description |
-|------|-------------|
-| `~/.wirewatch/wirewatch.db` | SQLite database |
-| `~/.wirewatch/config.json` | Configuration file |
-| `~/.wirewatch/daemon.log` | Daemon log |
+| Path                        | Description        |
+| --------------------------- | ------------------ |
+| `~/.wirewatch/wirewatch.db` | SQLite database    |
+| `~/.wirewatch/config.json`  | Configuration file |
+| `~/.wirewatch/daemon.log`   | Daemon log         |
 
 Override the root:
 
@@ -165,14 +165,14 @@ ID    PROTO  SOURCE                   DESTINATION                 DIR   STATE   
 124   TCP    192.168.1.5:50756        142.250.185.46:993          out   ESTABLISHED  Mail        US  2026-04-19 19:56:32
 ```
 
-| Flag | Description |
-|------|-------------|
-| `--protocol tcp\|udp` | Filter by protocol |
-| `--dst <ip>` | Filter by destination IP |
-| `--direction inbound\|outbound\|local` | Filter by direction |
-| `--process <name>` | Filter by process name |
-| `--limit <n>` | Limit results (default: 100) |
-| `--since <unix-ms>` | Show connections since timestamp |
+| Flag                                   | Description                      |
+| -------------------------------------- | -------------------------------- |
+| `--protocol tcp\|udp`                  | Filter by protocol               |
+| `--dst <ip>`                           | Filter by destination IP         |
+| `--direction inbound\|outbound\|local` | Filter by direction              |
+| `--process <name>`                     | Filter by process name           |
+| `--limit <n>`                          | Limit results (default: 100)     |
+| `--since <unix-ms>`                    | Show connections since timestamp |
 
 ### Show connection detail
 
@@ -262,12 +262,12 @@ Top destinations:
 
 ### Delete data
 
-| Command | Description |
-|---------|-------------|
-| `ww delete <id>` | Delete a single connection by ID |
-| `ww delete --analysis <id>` | Delete a single analysis by ID |
-| `ww delete --prune` | Prune connections older than `retentionDays` |
-| `ww delete --all` | Delete all data and remove `~/.wirewatch/` directory |
+| Command                     | Description                                          |
+| --------------------------- | ---------------------------------------------------- |
+| `ww delete <id>`            | Delete a single connection by ID                     |
+| `ww delete --analysis <id>` | Delete a single analysis by ID                       |
+| `ww delete --prune`         | Prune connections older than `retentionDays`         |
+| `ww delete --all`           | Delete all data and remove `~/.wirewatch/` directory |
 
 The daemon must be stopped before running `ww delete --all`.
 
@@ -308,10 +308,10 @@ ww config set <key> <value>
 
 ## Capture Modes
 
-| Mode | Root required | Description |
-|------|--------------|-------------|
-| `passive` | No | Asks the OS what connections are open. Uses `lsof` on macOS and `/proc/net` on Linux. Polls every N seconds. |
-| `deep` | Yes (sudo) | Runs `tcpdump` and intercepts every packet in real time. Catches short-lived connections and byte counts. |
+| Mode      | Root required | Description                                                                                                  |
+| --------- | ------------- | ------------------------------------------------------------------------------------------------------------ |
+| `passive` | No            | Asks the OS what connections are open. Uses `lsof` on macOS and `/proc/net` on Linux. Polls every N seconds. |
+| `deep`    | Yes (sudo)    | Runs `tcpdump` and intercepts every packet in real time. Catches short-lived connections and byte counts.    |
 
 ```bash
 ww config set capture.mode deep
@@ -320,23 +320,23 @@ sudo ww start
 
 ## Configuration Reference
 
-| Key | Default | Description |
-|-----|---------|-------------|
-| `ai.provider` | `anthropic` | AI provider (`anthropic` or `openai`) |
-| `ai.anthropic.apiKey` | | Anthropic API key |
-| `ai.anthropic.model` | `claude-haiku-4-5-20251001` | Anthropic model |
-| `ai.openai.apiKey` | | OpenAI API key |
-| `ai.openai.model` | `gpt-4o-mini` | OpenAI model |
-| `capture.mode` | `passive` | Capture mode (`passive` or `deep`) |
-| `capture.interval` | `2` | Poll interval in seconds |
-| `capture.lsofTimeout` | `5000` | lsof timeout in milliseconds |
-| `storage.retentionDays` | `30` | Days to keep connection records |
-| `storage.dbCacheSize` | `-8000` | SQLite cache size in kilobytes |
-| `geo.enabled` | `true` | Enable GeoIP resolution |
-| `geo.url` | `http://ip-api.com/batch` | GeoIP API endpoint |
-| `geo.batchSize` | `100` | GeoIP batch size (max 100) |
-| `geo.timeout` | `3000` | GeoIP request timeout in milliseconds |
-| `geo.flushInterval` | `10000` | GeoIP flush interval in milliseconds |
+| Key                     | Default                     | Description                           |
+| ----------------------- | --------------------------- | ------------------------------------- |
+| `ai.provider`           | `anthropic`                 | AI provider (`anthropic` or `openai`) |
+| `ai.anthropic.apiKey`   |                             | Anthropic API key                     |
+| `ai.anthropic.model`    | `claude-haiku-4-5-20251001` | Anthropic model                       |
+| `ai.openai.apiKey`      |                             | OpenAI API key                        |
+| `ai.openai.model`       | `gpt-4o-mini`               | OpenAI model                          |
+| `capture.mode`          | `passive`                   | Capture mode (`passive` or `deep`)    |
+| `capture.interval`      | `2`                         | Poll interval in seconds              |
+| `capture.lsofTimeout`   | `5000`                      | lsof timeout in milliseconds          |
+| `storage.retentionDays` | `30`                        | Days to keep connection records       |
+| `storage.dbCacheSize`   | `-8000`                     | SQLite cache size in kilobytes        |
+| `geo.enabled`           | `true`                      | Enable GeoIP resolution               |
+| `geo.url`               | `http://ip-api.com/batch`   | GeoIP API endpoint                    |
+| `geo.batchSize`         | `100`                       | GeoIP batch size (max 100)            |
+| `geo.timeout`           | `3000`                      | GeoIP request timeout in milliseconds |
+| `geo.flushInterval`     | `10000`                     | GeoIP flush interval in milliseconds  |
 
 ## Agent Integration
 
@@ -356,11 +356,14 @@ Once installed globally (`npm install -g wirewatch`), add a `SKILL.md` to your w
 
 ```markdown
 ---
+
 name: wirewatch
 description: Monitor network connections and detect suspicious activity with AI analysis
 version: 1.0.0
 requires_binaries:
-  - ww
+
+- ww
+
 ---
 
 When the user asks about network traffic, connections, or security anomalies, use the `ww` CLI:

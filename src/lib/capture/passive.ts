@@ -25,7 +25,7 @@ const LINUX_TCP_STATES: Record<string, string> = {
 
 function hexToIpv4(hex: string): string {
   const n = parseInt(hex, 16);
-  return [(n & 0xff), (n >> 8) & 0xff, (n >> 16) & 0xff, (n >> 24) & 0xff].join(".");
+  return [n & 0xff, (n >> 8) & 0xff, (n >> 16) & 0xff, (n >> 24) & 0xff].join(".");
 }
 
 function hexToIpv6(hex: string): string {
@@ -156,7 +156,11 @@ async function snapshotMacOs(now: number, lsofTimeout: number): Promise<RawConne
       const cols = line.trim().split(/\s+/);
       if (cols.length < 9) continue;
 
-      const process_name = cols[0] ? cols[0].replace(/\\x[0-9a-fA-F]{2}/g, (m) => String.fromCharCode(parseInt(m.slice(2), 16))) : null;
+      const process_name = cols[0]
+        ? cols[0].replace(/\\x[0-9a-fA-F]{2}/g, (m) =>
+            String.fromCharCode(parseInt(m.slice(2), 16)),
+          )
+        : null;
       const process_pid = cols[1] ? Number(cols[1]) : null;
       const protocol = cols[7]?.toUpperCase();
       const nameField = cols.slice(8).join(" ");

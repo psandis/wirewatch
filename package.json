@@ -21,8 +21,20 @@
     "prepublishOnly": "pnpm build"
   },
   "homepage": "https://github.com/psandis/wirewatch#readme",
-  "repository": { "type": "git", "url": "https://github.com/psandis/wirewatch.git" },
-  "keywords": ["network", "monitor", "cli", "security", "ai", "sqlite", "traffic", "anomaly-detection"],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/psandis/wirewatch.git"
+  },
+  "keywords": [
+    "network",
+    "monitor",
+    "cli",
+    "security",
+    "ai",
+    "sqlite",
+    "traffic",
+    "anomaly-detection"
+  ],
   "engines": {
     "node": ">=22"
   },
@@ -35,7 +47,7 @@
     "openai": "^6.49.0"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.4.16",
+    "@biomejs/biome": "^2.6.10",
     "@types/better-sqlite3": "^7.6.13",
     "@types/node": "^25.9.12",
     "tsup": "^8.5.1",

@@ -1,7 +1,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import OpenAI from "openai";
-import { getConnectionsSince, insertAnalysis, queryAnalyses } from "./db.js";
 import type { Connection, RiskLevel, WirewatchConfig } from "../types.js";
+import { getConnectionsSince, insertAnalysis, queryAnalyses } from "./db.js";
 
 const SYSTEM_PROMPT = `You are a network security analyst. You will be given a list of recent network connections from a monitored machine. Analyze them for suspicious or unusual patterns such as:
 - Connections to unusual ports (non-standard, high-numbered, known malware ports)
@@ -21,8 +21,7 @@ function formatConnections(connections: Connection[]): string {
     .map((c) => {
       const proc = c.process_name ? ` [${c.process_name}]` : "";
       const country = c.country_code ? ` (${c.country_code})` : "";
-      const bytes =
-        c.bytes_sent != null ? ` sent:${c.bytes_sent}B` : "";
+      const bytes = c.bytes_sent != null ? ` sent:${c.bytes_sent}B` : "";
       return `ID:${c.id} ${c.protocol.toUpperCase()} ${c.src_ip}:${c.src_port ?? "*"} → ${c.dst_ip}:${c.dst_port ?? "*"}${country} ${c.direction} ${c.state ?? ""}${proc}${bytes}`;
     })
     .join("\n");
@@ -60,10 +59,7 @@ function parseAiResponse(raw: string): {
   };
 }
 
-async function callAnthropic(
-  config: WirewatchConfig,
-  userMessage: string,
-): Promise<string> {
+async function callAnthropic(config: WirewatchConfig, userMessage: string): Promise<string> {
   const client = new Anthropic({ apiKey: config.ai.anthropic.apiKey });
   const msg = await client.messages.create({
     model: config.ai.anthropic.model,
@@ -76,10 +72,7 @@ async function callAnthropic(
   return block.text;
 }
 
-async function callOpenAi(
-  config: WirewatchConfig,
-  userMessage: string,
-): Promise<string> {
+async function callOpenAi(config: WirewatchConfig, userMessage: string): Promise<string> {
   const client = new OpenAI({ apiKey: config.ai.openai.apiKey });
   const res = await client.chat.completions.create({
     model: config.ai.openai.model,
@@ -96,8 +89,7 @@ async function callOpenAi(
 
 export async function runAnalysis(config: WirewatchConfig): Promise<number> {
   const provider = config.ai.provider;
-  const apiKey =
-    provider === "anthropic" ? config.ai.anthropic.apiKey : config.ai.openai.apiKey;
+  const apiKey = provider === "anthropic" ? config.ai.anthropic.apiKey : config.ai.openai.apiKey;
 
   if (!apiKey) {
     throw new Error(
@@ -122,8 +114,7 @@ export async function runAnalysis(config: WirewatchConfig): Promise<number> {
 
   const { risk_level, summary, flags } = parseAiResponse(raw);
 
-  const model =
-    provider === "anthropic" ? config.ai.anthropic.model : config.ai.openai.model;
+  const model = provider === "anthropic" ? config.ai.anthropic.model : config.ai.openai.model;
 
   return insertAnalysis({
     created_at: Date.now(),
